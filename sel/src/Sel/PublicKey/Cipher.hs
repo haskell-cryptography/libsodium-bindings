@@ -1,4 +1,3 @@
-{-# LANGUAGE CPP #-}
 {-# LANGUAGE DataKinds #-}
 {-# LANGUAGE DeriveAnyClass #-}
 {-# LANGUAGE DerivingVia #-}
@@ -272,9 +271,7 @@ unsafeSecretKeyToHexByteString (SecretKey secretKeyForeignPtr) =
 -- ⚠️  Be prudent as to where you store it!
 --
 -- @since 0.2.0.0
-#if __GLASGOW_HASKELL__ >= 908
 {-# WARNING in "x-unsafe-serialization" secretKeyToBinary "This function serializes raw cryptographic key material. Only use it if you know what you are doing." #-}
-#endif
 secretKeyToBinary :: SecretKey -> StrictByteString
 secretKeyToBinary (SecretKey fPtr) =
   BS.fromForeignPtr0
@@ -287,9 +284,7 @@ secretKeyToBinary (SecretKey fPtr) =
 -- It must be of length 'cryptoBoxSecretKeyBytes'.
 --
 -- @since 0.2.0.0
-#if __GLASGOW_HASKELL__ >= 908
 {-# WARNING in "x-unsafe-serialization" binaryToSecretKey "This function serializes raw cryptographic key material. Only use it if you know what you are doing." #-}
-#endif
 binaryToSecretKey :: StrictByteString -> Maybe SecretKey
 binaryToSecretKey bs
   | BS.length bs /= fromIntegral @CSize @Int cryptoBoxSecretKeyBytes = Nothing
@@ -305,9 +300,7 @@ binaryToSecretKey bs
 -- | Convert a 'PublicKey' to a raw binary 'StrictByteString'.
 --
 -- @since 0.2.0.0
-#if __GLASGOW_HASKELL__ >= 908
 {-# WARNING in "x-unsafe-serialization" publicKeyToBinary "This function serializes raw cryptographic key material. Only use it if you know what you are doing." #-}
-#endif
 publicKeyToBinary :: PublicKey -> StrictByteString
 publicKeyToBinary (PublicKey fPtr) =
   BS.fromForeignPtr0
@@ -320,9 +313,7 @@ publicKeyToBinary (PublicKey fPtr) =
 -- It must be of length 'cryptoBoxPublicKeyBytes'.
 --
 -- @since 0.2.0.0
-#if __GLASGOW_HASKELL__ >= 908
 {-# WARNING in "x-unsafe-serialization" binaryToPublicKey "This function serializes raw cryptographic key material. Only use it if you know what you are doing." #-}
-#endif
 binaryToPublicKey :: StrictByteString -> Maybe PublicKey
 binaryToPublicKey bs
   | BS.length bs /= fromIntegral @CSize @Int cryptoBoxPublicKeyBytes = Nothing
@@ -409,9 +400,7 @@ nonceToHexByteString (Nonce nonceForeignPtr) =
 -- | Convert a 'Nonce' to a raw binary 'StrictByteString'.
 --
 -- @since 0.2.0.0
-#if __GLASGOW_HASKELL__ >= 908
 {-# WARNING in "x-unsafe-serialization" nonceToBinary "This function serializes raw cryptographic key material. Only use it if you know what you are doing." #-}
-#endif
 nonceToBinary :: Nonce -> StrictByteString
 nonceToBinary (Nonce fPtr) =
   BS.fromForeignPtr0
@@ -424,9 +413,7 @@ nonceToBinary (Nonce fPtr) =
 -- It must be of length 'cryptoBoxNonceBytes'.
 --
 -- @since 0.2.0.0
-#if __GLASGOW_HASKELL__ >= 908
 {-# WARNING in "x-unsafe-serialization" binaryToNonce "This function serializes raw cryptographic key material. Only use it if you know what you are doing." #-}
-#endif
 binaryToNonce :: StrictByteString -> Maybe Nonce
 binaryToNonce bs
   | BS.length bs /= fromIntegral @CSize @Int cryptoBoxNonceBytes = Nothing

@@ -1,4 +1,3 @@
-{-# LANGUAGE CPP #-}
 {-# LANGUAGE DataKinds #-}
 {-# LANGUAGE DerivingVia #-}
 {-# LANGUAGE ScopedTypeVariables #-}
@@ -222,9 +221,7 @@ unsafeAuthenticationKeyToHexByteString (AuthenticationKey authenticationKeyForei
 -- ⚠️  Be prudent as to where you store it!
 --
 -- @since 0.2.0.0
-#if __GLASGOW_HASKELL__ >= 908
 {-# WARNING in "x-unsafe-serialization" authenticationKeyToBinary "This function serializes raw cryptographic key material. Only use it if you know what you are doing." #-}
-#endif
 authenticationKeyToBinary :: AuthenticationKey -> StrictByteString
 authenticationKeyToBinary (AuthenticationKey authenticationKeyForeignPtr) =
   BS.fromForeignPtr0
@@ -236,9 +233,7 @@ authenticationKeyToBinary (AuthenticationKey authenticationKeyForeignPtr) =
 -- The input key must be of length 'cryptoAuthKeyBytes'.
 --
 -- @since 0.2.0.0
-#if __GLASGOW_HASKELL__ >= 908
 {-# WARNING in "x-unsafe-serialization" binaryToAuthenticationKey "This function serializes raw cryptographic key material. Only use it if you know what you are doing." #-}
-#endif
 binaryToAuthenticationKey :: StrictByteString -> Maybe AuthenticationKey
 binaryToAuthenticationKey binaryKey
   | BS.length binaryKey /= fromIntegral cryptoAuthKeyBytes = Nothing
@@ -290,9 +285,7 @@ authenticationTagToHexByteString (AuthenticationTag fPtr) =
 -- | Convert an 'AuthenticationTag' to a binary 'StrictByteString'.
 --
 -- @since 0.2.0.0
-#if __GLASGOW_HASKELL__ >= 908
 {-# WARNING in "x-unsafe-serialization" authenticationTagToBinary "This function serializes raw cryptographic key material. Only use it if you know what you are doing." #-}
-#endif
 authenticationTagToBinary :: AuthenticationTag -> StrictByteString
 authenticationTagToBinary (AuthenticationTag fPtr) =
   BS.fromForeignPtr0
@@ -305,9 +298,7 @@ authenticationTagToBinary (AuthenticationTag fPtr) =
 -- The input tag must be of length 'cryptoAuthBytes'.
 --
 -- @since 0.2.0.0
-#if __GLASGOW_HASKELL__ >= 908
 {-# WARNING in "x-unsafe-serialization" binaryToAuthenticationTag "This function serializes raw cryptographic key material. Only use it if you know what you are doing." #-}
-#endif
 binaryToAuthenticationTag :: StrictByteString -> Maybe AuthenticationTag
 binaryToAuthenticationTag binaryTag
   | BS.length binaryTag /= fromIntegral cryptoAuthBytes = Nothing

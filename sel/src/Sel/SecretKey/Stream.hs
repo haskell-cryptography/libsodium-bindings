@@ -1,4 +1,3 @@
-{-# LANGUAGE CPP #-}
 {-# LANGUAGE DataKinds #-}
 {-# LANGUAGE DeriveAnyClass #-}
 {-# LANGUAGE DerivingVia #-}
@@ -412,9 +411,7 @@ newSecretKeyWith action = do
 -- ⚠️  Be prudent as to where you store it!
 --
 -- @since 0.2.0.0
-#if __GLASGOW_HASKELL__ >= 908
 {-# WARNING in "x-unsafe-serialization" secretKeyToBinary "This function serializes raw cryptographic key material. Only use it if you know what you are doing." #-}
-#endif
 secretKeyToBinary :: SecretKey -> StrictByteString
 secretKeyToBinary (SecretKey fPtr) =
   BSI.fromForeignPtr0
@@ -427,9 +424,7 @@ secretKeyToBinary (SecretKey fPtr) =
 -- It must be of length 'cryptoSecretStreamXChaCha20Poly1305KeyBytes'.
 --
 -- @since 0.2.0.0
-#if __GLASGOW_HASKELL__ >= 908
 {-# WARNING in "x-unsafe-serialization" binaryToSecretKey "This function serializes raw cryptographic key material. Only use it if you know what you are doing." #-}
-#endif
 binaryToSecretKey :: StrictByteString -> Maybe SecretKey
 binaryToSecretKey bs
   | BS.length bs /= fromIntegral @CSize @Int cryptoSecretStreamXChaCha20Poly1305KeyBytes = Nothing
@@ -478,9 +473,7 @@ headerToHexByteString (Header headerForeignPtr) =
 -- | Convert a 'Header' to a raw binary 'StrictByteString'.
 --
 -- @since 0.2.0.0
-#if __GLASGOW_HASKELL__ >= 908
 {-# WARNING in "x-unsafe-serialization" headerToBinary "This function serializes raw cryptographic key material. Only use it if you know what you are doing." #-}
-#endif
 headerToBinary :: Header -> StrictByteString
 headerToBinary (Header fPtr) =
   BSI.fromForeignPtr0
@@ -493,9 +486,7 @@ headerToBinary (Header fPtr) =
 -- It must be of length 'cryptoSecretStreamXChaCha20Poly1305HeaderBytes'.
 --
 -- @since 0.2.0.0
-#if __GLASGOW_HASKELL__ >= 908
 {-# WARNING in "x-unsafe-serialization" binaryToHeader "This function serializes raw cryptographic key material. Only use it if you know what you are doing." #-}
-#endif
 binaryToHeader :: StrictByteString -> Maybe Header
 binaryToHeader bs
   | BS.length bs /= fromIntegral @CSize @Int cryptoSecretStreamXChaCha20Poly1305HeaderBytes = Nothing

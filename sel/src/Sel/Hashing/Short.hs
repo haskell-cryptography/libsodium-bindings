@@ -1,4 +1,3 @@
-{-# LANGUAGE CPP #-}
 {-# LANGUAGE DeriveAnyClass #-}
 {-# LANGUAGE DerivingVia #-}
 {-# LANGUAGE TypeApplications #-}
@@ -169,9 +168,7 @@ shortHashToBinary (ShortHash hashFPtr) =
 -- The input must be of length 'cryptoShortHashSipHashX24Bytes'
 --
 -- @since 0.2.0.0
-#if __GLASGOW_HASKELL__ >= 908
 {-# WARNING in "x-unsafe-serialization" binaryToShortHash "This function serializes raw cryptographic key material. Only use it if you know what you are doing." #-}
-#endif
 binaryToShortHash :: StrictByteString -> Maybe ShortHash
 binaryToShortHash binaryHash =
   if BS.length binaryHash /= fromIntegral cryptoShortHashSipHashX24Bytes

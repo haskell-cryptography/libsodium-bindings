@@ -1,4 +1,3 @@
-{-# LANGUAGE CPP #-}
 {-# LANGUAGE InstanceSigs #-}
 {-# LANGUAGE KindSignatures #-}
 {-# LANGUAGE RankNTypes #-}
@@ -120,9 +119,7 @@ newHashKey = do
 -- | Convert a 'HashKey' to a strict binary 'StrictByteString'.
 --
 -- @since 0.2.0.0
-#if __GLASGOW_HASKELL__ >= 908
 {-# WARNING in "x-unsafe-serialization" hashKeyToBinary "This function serializes raw cryptographic key material. Only use it if you know what you are doing." #-}
-#endif
 hashKeyToBinary :: HashKey -> StrictByteString
 hashKeyToBinary (HashKey fPtr) =
   BS.fromForeignPtr0
@@ -134,9 +131,7 @@ hashKeyToBinary (HashKey fPtr) =
 -- The input key must be of length 'cryptoGenericHashKeyBytes'.
 --
 -- @since 0.2.0.0
-#if __GLASGOW_HASKELL__ >= 908
 {-# WARNING in "x-unsafe-serialization" binaryToHashKey "This function serializes raw cryptographic key material. Only use it if you know what you are doing." #-}
-#endif
 binaryToHashKey :: StrictByteString -> Maybe HashKey
 binaryToHashKey binaryKey
   | BS.length binaryKey /= fromIntegral cryptoGenericHashKeyBytes = Nothing
@@ -264,9 +259,7 @@ hashToBinary (Hash fPtr) =
 -- The input must be of length 'cryptoGenericHashBytes'.
 --
 -- @since 0.2.0.0
-#if __GLASGOW_HASKELL__ >= 908
 {-# WARNING in "x-unsafe-serialization" binaryToHash "This function serializes raw cryptographic key material. Only use it if you know what you are doing." #-}
-#endif
 binaryToHash :: StrictByteString -> Maybe Hash
 binaryToHash binaryHash
   | BS.length binaryHash /= fromIntegral cryptoGenericHashBytes = Nothing

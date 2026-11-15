@@ -1,4 +1,3 @@
-{-# LANGUAGE CPP #-}
 {-# LANGUAGE DerivingStrategies #-}
 {-# LANGUAGE NamedFieldPuns #-}
 {-# LANGUAGE ScopedTypeVariables #-}
@@ -176,9 +175,7 @@ generateKeyPair = do
 -- | Convert a 'PublicKey' to a strict binary 'StrictByteString'.
 --
 -- @since 0.2.0.0
-#if __GLASGOW_HASKELL__ >= 908
 {-# WARNING in "x-unsafe-serialization" publicKeyToBinary "This function serializes raw cryptographic key material. Only use it if you know what you are doing." #-}
-#endif
 publicKeyToBinary :: PublicKey -> StrictByteString
 publicKeyToBinary (PublicKey pkFPtr) =
   BS.fromForeignPtr0
@@ -190,9 +187,7 @@ publicKeyToBinary (PublicKey pkFPtr) =
 -- The input must be of length 'cryptoSignPublicKeyBytes'.
 --
 -- @since 0.2.0.0
-#if __GLASGOW_HASKELL__ >= 908
 {-# WARNING in "x-unsafe-serialization" binaryToPublicKey "This function serializes raw cryptographic key material. Only use it if you know what you are doing." #-}
-#endif
 binaryToPublicKey :: StrictByteString -> Maybe PublicKey
 binaryToPublicKey bs
   | BS.length bs /= fromIntegral cryptoSignPublicKeyBytes = Nothing
@@ -209,9 +204,7 @@ binaryToPublicKey bs
 -- | Convert a 'SecretKey' to a strict binary 'StrictByteString'.
 --
 -- @since 0.2.0.0
-#if __GLASGOW_HASKELL__ >= 908
 {-# WARNING in "x-unsafe-serialization" secretKeyToBinary "This function serializes raw cryptographic key material. Only use it if you know what you are doing." #-}
-#endif
 secretKeyToBinary :: SecretKey -> StrictByteString
 secretKeyToBinary (SecretKey skFPtr) =
   BS.fromForeignPtr0
@@ -223,9 +216,7 @@ secretKeyToBinary (SecretKey skFPtr) =
 -- The input must be of length 'cryptoSignSecretKeyBytes'.
 --
 -- @since 0.2.0.0
-#if __GLASGOW_HASKELL__ >= 908
 {-# WARNING in "x-unsafe-serialization" binaryToSecretKey "This function serializes raw cryptographic key material. Only use it if you know what you are doing." #-}
-#endif
 binaryToSecretKey :: StrictByteString -> Maybe SecretKey
 binaryToSecretKey bs
   | BS.length bs /= fromIntegral cryptoSignSecretKeyBytes = Nothing
@@ -333,9 +324,7 @@ mkSignature message signature = unsafeDupablePerformIO $
 -- combined mode for Ed25519 signatures.
 --
 -- @since 0.2.0.0
-#if __GLASGOW_HASKELL__ >= 908
 {-# WARNING in "x-unsafe-serialization" signedMessageToBinary "This function serializes raw cryptographic key material. Only use it if you know what you are doing." #-}
-#endif
 signedMessageToBinary :: SignedMessage -> StrictByteString
 signedMessageToBinary signedMessage = getSignature signedMessage <> unsafeGetMessage signedMessage
 
@@ -345,9 +334,7 @@ signedMessageToBinary signedMessage = getSignature signedMessage <> unsafeGetMes
 -- be at least 'cryptoSignBytes' bytes long; an empty message is allowed.
 --
 -- @since 0.2.0.0
-#if __GLASGOW_HASKELL__ >= 908
 {-# WARNING in "x-unsafe-serialization" binaryToSignedMessage "This function serializes raw cryptographic key material. Only use it if you know what you are doing." #-}
-#endif
 binaryToSignedMessage :: StrictByteString -> Maybe SignedMessage
 binaryToSignedMessage bs
   | BS.length bs < fromIntegral cryptoSignBytes = Nothing

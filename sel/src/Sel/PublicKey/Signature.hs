@@ -29,16 +29,28 @@ module Sel.PublicKey.Signature
   , getSignature
   , unsafeGetMessage
   , mkSignature
+
+    -- *** Conversion
+  , publicKeyToBinary
+  , binaryToPublicKey
+  , secretKeyToBinary
+  , binaryToSecretKey
+  , signedMessageToBinary
+  , binaryToSignedMessage
   )
 where
 
 import Control.Monad (void)
 import Data.ByteString (StrictByteString)
+import qualified Data.ByteString as BS
+import qualified Data.ByteString.Internal as BS
 import Data.ByteString.Unsafe (unsafePackMallocCStringLen)
 import qualified Data.ByteString.Unsafe as ByteString
 import Foreign
   ( ForeignPtr
   , Ptr
+  , Word8
+  , castForeignPtr
   , castPtr
   , mallocBytes
   , mallocForeignPtrBytes
@@ -160,6 +172,64 @@ generateKeyPair = do
           skPtr
   pure (PublicKey publicKeyForeignPtr, SecretKey secretKeyForeignPtr)
 
+-- | Convert a 'PublicKey' to a strict binary 'StrictByteString'.
+--
+-- @since 0.2.0.0
+{-# WARNING in "x-unsafe-serialization" publicKeyToBinary "This function serializes raw cryptographic key material. Only use it if you know what you are doing." #-}
+publicKeyToBinary :: PublicKey -> StrictByteString
+publicKeyToBinary (PublicKey pkFPtr) =
+  BS.fromForeignPtr0
+    (Foreign.castForeignPtr @CUChar @Word8 pkFPtr)
+    (fromIntegral @CSize @Int cryptoSignPublicKeyBytes)
+
+-- | Convert a binary 'StrictByteString' to a 'PublicKey'.
+--
+-- The input must be of length 'cryptoSignPublicKeyBytes'.
+--
+-- @since 0.2.0.0
+{-# WARNING in "x-unsafe-serialization" binaryToPublicKey "This function serializes raw cryptographic key material. Only use it if you know what you are doing." #-}
+binaryToPublicKey :: StrictByteString -> Maybe PublicKey
+binaryToPublicKey bs
+  | BS.length bs /= fromIntegral cryptoSignPublicKeyBytes = Nothing
+  | otherwise = Just . unsafeDupablePerformIO $
+      ByteString.unsafeUseAsCString bs $ \cString -> do
+        (pkFPtr :: ForeignPtr CUChar) <- mallocForeignPtrBytes (fromIntegral @CSize @Int cryptoSignPublicKeyBytes)
+        withForeignPtr pkFPtr $ \pkPtr ->
+          Foreign.copyArray
+            pkPtr
+            (Foreign.castPtr @CChar @CUChar cString)
+            (fromIntegral cryptoSignPublicKeyBytes)
+        pure (PublicKey pkFPtr)
+
+-- | Convert a 'SecretKey' to a strict binary 'StrictByteString'.
+--
+-- @since 0.2.0.0
+{-# WARNING in "x-unsafe-serialization" secretKeyToBinary "This function serializes raw cryptographic key material. Only use it if you know what you are doing." #-}
+secretKeyToBinary :: SecretKey -> StrictByteString
+secretKeyToBinary (SecretKey skFPtr) =
+  BS.fromForeignPtr0
+    (Foreign.castForeignPtr @CUChar @Word8 skFPtr)
+    (fromIntegral @CSize @Int cryptoSignSecretKeyBytes)
+
+-- | Convert a binary 'StrictByteString' to a 'SecretKey'.
+--
+-- The input must be of length 'cryptoSignSecretKeyBytes'.
+--
+-- @since 0.2.0.0
+{-# WARNING in "x-unsafe-serialization" binaryToSecretKey "This function serializes raw cryptographic key material. Only use it if you know what you are doing." #-}
+binaryToSecretKey :: StrictByteString -> Maybe SecretKey
+binaryToSecretKey bs
+  | BS.length bs /= fromIntegral cryptoSignSecretKeyBytes = Nothing
+  | otherwise = Just . unsafeDupablePerformIO $
+      ByteString.unsafeUseAsCString bs $ \cString -> do
+        (skFPtr :: ForeignPtr CUChar) <- mallocForeignPtrBytes (fromIntegral @CSize @Int cryptoSignSecretKeyBytes)
+        withForeignPtr skFPtr $ \skPtr ->
+          Foreign.copyArray
+            skPtr
+            (Foreign.castPtr @CChar @CUChar cString)
+            (fromIntegral cryptoSignSecretKeyBytes)
+        pure (SecretKey skFPtr)
+
 -- | Sign a message.
 --
 -- Note that, if @libsodium@ is compiled with the @ED25519_NONDETERMINISTIC@
@@ -247,3 +317,29 @@ mkSignature message signature = unsafeDupablePerformIO $
           Foreign.copyArray messagePtr (Foreign.castPtr messageStringPtr) messageLength
           Foreign.copyArray signaturePtr (Foreign.castPtr signatureStringPtr) (fromIntegral cryptoSignBytes)
       pure $ SignedMessage (fromIntegral @Int @CSize messageLength) messageForeignPtr signatureForeignPtr
+
+-- | Convert a 'SignedMessage' to a strict binary 'StrictByteString'.
+--
+-- The result is the signature followed by the message, matching libsodium's
+-- combined mode for Ed25519 signatures.
+--
+-- @since 0.2.0.0
+{-# WARNING in "x-unsafe-serialization" signedMessageToBinary "This function serializes raw cryptographic key material. Only use it if you know what you are doing." #-}
+signedMessageToBinary :: SignedMessage -> StrictByteString
+signedMessageToBinary signedMessage = getSignature signedMessage <> unsafeGetMessage signedMessage
+
+-- | Convert a binary 'StrictByteString' to a 'SignedMessage'.
+--
+-- The input is interpreted as the signature followed by the message and must
+-- be at least 'cryptoSignBytes' bytes long; an empty message is allowed.
+--
+-- @since 0.2.0.0
+{-# WARNING in "x-unsafe-serialization" binaryToSignedMessage "This function serializes raw cryptographic key material. Only use it if you know what you are doing." #-}
+binaryToSignedMessage :: StrictByteString -> Maybe SignedMessage
+binaryToSignedMessage bs
+  | BS.length bs < fromIntegral cryptoSignBytes = Nothing
+  | otherwise =
+      Just $
+        mkSignature
+          (BS.drop (fromIntegral cryptoSignBytes) bs)
+          (BS.take (fromIntegral cryptoSignBytes) bs)
